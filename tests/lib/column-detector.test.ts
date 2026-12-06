@@ -299,3 +299,39 @@ describe("detectKeyColumns", () => {
     expect(refCandidate!.uniqueInBoth).toBe(false);
   });
 });
+
+describe("analyzeColumns: renamed numeric columns", () => {
+  const skus = ["A", "B", "C", "D", "E", "F"];
+  const weights = [21.5, 18.2, 30.0, 12.75, 9.4, 44.1];
+
+  it("pairs a re-measured weight column whose header gained a word", () => {
+    const fileA = makeParsedFile(
+      ["sku", "case_weight_lbs"],
+      skus.map((sku, i) => ({ sku, case_weight_lbs: String(weights[i]) }))
+    );
+    const fileB = makeParsedFile(
+      ["sku", "case_gross_weight_lb"],
+      // Each value differs slightly, so exact overlap is zero.
+      skus.map((sku, i) => ({ sku, case_gross_weight_lb: String((weights[i]! * 1.005).toFixed(3)) }))
+    );
+
+    const result = analyzeColumns(fileA, fileB);
+    expect(result.renamed.map((r) => [r.oldName, r.newName])).toEqual([
+      ["case_weight_lbs", "case_gross_weight_lb"],
+    ]);
+  });
+
+  it("does not pair two different measurements with similar ranges", () => {
+    const fileA = makeParsedFile(
+      ["sku", "case_length_in"],
+      skus.map((sku, i) => ({ sku, case_length_in: String(weights[i]) }))
+    );
+    const fileB = makeParsedFile(
+      ["sku", "case_width_in"],
+      skus.map((sku, i) => ({ sku, case_width_in: String((weights[i]! * 1.005).toFixed(3)) }))
+    );
+
+    const result = analyzeColumns(fileA, fileB);
+    expect(result.renamed).toEqual([]);
+  });
+});

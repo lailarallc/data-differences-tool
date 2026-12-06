@@ -5,12 +5,14 @@ import { detectKeyColumns } from "@/lib/column-detector";
 interface ColumnPickerProps {
   fileA: ParsedFile;
   fileB: ParsedFile;
-  onCompare: (keyColumns: string[], caseSensitive: boolean) => void;
+  onCompare: (keyColumns: string[], caseSensitive: boolean, numericTolerance?: number) => void;
 }
 
 export function ColumnPicker({ fileA, fileB, onCompare }: ColumnPickerProps) {
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
   const [caseSensitive, setCaseSensitive] = useState(true);
+  // undefined = exact match (the engine default). Otherwise an absolute difference.
+  const [tolerance, setTolerance] = useState<string>("exact");
   const [autoDetectMsg, setAutoDetectMsg] = useState<string | null>(null);
 
   const allColumns = fileA.columns.map((c) => c.name);
@@ -48,7 +50,11 @@ export function ColumnPicker({ fileA, fileB, onCompare }: ColumnPickerProps) {
 
   function handleCompare() {
     if (selectedKeys.size === 0) return;
-    onCompare(Array.from(selectedKeys), caseSensitive);
+    onCompare(
+      Array.from(selectedKeys),
+      caseSensitive,
+      tolerance === "exact" ? undefined : Number(tolerance)
+    );
   }
 
   return (
@@ -100,6 +106,21 @@ export function ColumnPicker({ fileA, fileB, onCompare }: ColumnPickerProps) {
             className="h-4 w-4 rounded-sm border-border"
           />
           Case-insensitive comparison
+        </label>
+        <label className="flex items-center gap-2 text-sm text-text-primary">
+          Treat numbers as equal when they differ by no more than
+          <select
+            aria-label="Numeric tolerance"
+            value={tolerance}
+            onChange={(e) => setTolerance(e.target.value)}
+            className="rounded-sm border border-border px-2 py-1 text-sm"
+          >
+            <option value="exact">0 (exact)</option>
+            <option value="0.01">0.01</option>
+            <option value="0.1">0.1</option>
+            <option value="0.5">0.5</option>
+            <option value="1">1</option>
+          </select>
         </label>
       </div>
 

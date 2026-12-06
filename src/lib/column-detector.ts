@@ -53,6 +53,63 @@ function nameSimilarity(a: string, b: string): number {
   return 1 - levenshteinDistance(a.toLowerCase(), b.toLowerCase()) / maxLen;
 }
 
+// Split a header into lower-case word tokens, dropping a plural "s" so that
+// "lbs" and "lb" count as the same word.
+function headerTokens(name: string): Set<string> {
+  const tokens = name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map((t) => (t.length > 2 && t.endsWith("s") ? t.slice(0, -1) : t));
+  return new Set(tokens);
+}
+
+// Word-level similarity: a rename that inserts or drops one word
+// ("case_weight_lbs" -> "case_gross_weight_lb") shares most of its words even
+// though its character distance is large.
+function tokenSimilarity(a: string, b: string): number {
+  if (Math.max(a.length, b.length) > MAX_HEADER_LENGTH_FOR_SIMILARITY) return 0;
+  const ta = headerTokens(a);
+  const tb = headerTokens(b);
+  if (ta.size === 0 || tb.size === 0) return 0;
+  let shared = 0;
+  for (const t of ta) if (tb.has(t)) shared++;
+  return shared / (ta.size + tb.size - shared);
+}
+
+// For two mostly numeric columns, exact value overlap is too strict: a
+// re-measured weight column shares few exact values with the original. Score
+// the share of distinct values in A that have a value in B within 2%.
+function numericNearOverlap(setA: Set<string>, setB: Set<string>): number {
+  const toNums = (s: Set<string>) => {
+    const out: number[] = [];
+    for (const v of s) {
+      const n = Number(v);
+      if (v.trim() !== "" && Number.isFinite(n)) out.push(n);
+    }
+    return out;
+  };
+  const a = toNums(setA);
+  const b = toNums(setB).sort((x, y) => x - y);
+  if (a.length === 0 || b.length === 0) return 0;
+  if (a.length < setA.size * 0.8 || b.length < setB.size * 0.8) return 0;
+  let near = 0;
+  for (const x of a) {
+    let lo = 0;
+    let hi = b.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (b[mid]! < x) lo = mid + 1;
+      else hi = mid;
+    }
+    const tol = Math.max(Math.abs(x) * 0.02, 1e-9);
+    const candidates = [b[lo], b[lo - 1]].filter((v): v is number => v !== undefined);
+    if (candidates.some((v) => Math.abs(v - x) <= tol)) near++;
+  }
+  return near / a.length;
+}
+
 function jaccardSimilarity(setA: Set<string>, setB: Set<string>): number {
   // Two empty value-sets share no evidence of being the same column. Scoring
   // them 1 (the naive 0/0 → identical reading) let two all-blank columns clear
@@ -111,8 +168,15 @@ export function analyzeColumns(fileA: ParsedFile, fileB: ParsedFile): ColumnMapp
     const valuesA = getColumnValues(fileA.rows, oldName);
     for (const newName of unmatchedB) {
       const valuesB = valuesByNewName.get(newName)!;
-      const nameScore = nameSimilarity(oldName, newName);
-      const contentScore = jaccardSimilarity(valuesA, valuesB);
+      const nameScore = Math.max(nameSimilarity(oldName, newName), tokenSimilarity(oldName, newName));
+      // Near-overlap is only trusted when the headers share most of their words;
+      // otherwise two unrelated measurements with similar ranges (a length and a
+      // width) would pair up.
+      const wordsAgree = tokenSimilarity(oldName, newName) >= 0.6;
+      const contentScore = Math.max(
+        jaccardSimilarity(valuesA, valuesB),
+        wordsAgree ? numericNearOverlap(valuesA, valuesB) : 0
+      );
       const combined = 0.4 * nameScore + 0.6 * contentScore;
       if (combined > 0.7) {
         renameCandidates.push({ oldName, newName, score: combined });
