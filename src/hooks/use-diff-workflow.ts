@@ -8,7 +8,7 @@ const MAX_ROW_COUNT = 200_000;
 type Action =
   | { type: "SET_FILE_A"; payload: ParsedFile }
   | { type: "SET_FILE_B"; payload: ParsedFile }
-  | { type: "START_COMPARE"; payload: { keyColumns: string[]; caseSensitive: boolean } }
+  | { type: "START_COMPARE"; payload: { keyColumns: string[]; caseSensitive: boolean; numericTolerance?: number } }
   | { type: "DIFF_COMPLETE"; payload: DiffResult }
   | { type: "ERROR"; payload: string }
   | { type: "RESET" };
@@ -35,7 +35,7 @@ function reducer(state: WorkflowState, action: Action): WorkflowState {
       const config: DiffConfig = {
         keyColumns: action.payload.keyColumns,
         caseSensitive: action.payload.caseSensitive,
-        numericTolerance: DEFAULT_NUMERIC_TOLERANCE,
+        numericTolerance: action.payload.numericTolerance ?? DEFAULT_NUMERIC_TOLERANCE,
       };
       return { ...state, config, step: "computing", error: null };
     }
@@ -72,9 +72,9 @@ export function useDiffWorkflow() {
   }, []);
 
   const startCompare = useCallback(
-    (keyColumns: string[], caseSensitive: boolean) => {
+    (keyColumns: string[], caseSensitive: boolean, numericTolerance?: number) => {
       if (!state.fileA || !state.fileB) return;
-      dispatch({ type: "START_COMPARE", payload: { keyColumns, caseSensitive } });
+      dispatch({ type: "START_COMPARE", payload: { keyColumns, caseSensitive, numericTolerance } });
     },
     [state.fileA, state.fileB]
   );
