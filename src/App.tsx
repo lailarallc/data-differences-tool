@@ -105,7 +105,7 @@ export default function App() {
               rel="noopener noreferrer"
             >
               Lailara LLC
-            </a>
+            </a>: data hygiene and process hygiene.
           </p>
         </footer>
       </div>
