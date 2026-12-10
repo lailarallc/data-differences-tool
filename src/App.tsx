@@ -21,7 +21,7 @@ export default function App() {
           </p>
           {state.step === "idle" && (
             <p className="mt-3 text-sm text-text-secondary">
-              Month-end exports, vendor price lists, headcount files — compare the old and new version without eyeballing thousands of rows or trusting that nothing slipped. We detect the key column automatically, compare every row, and show what was added, removed, or modified, with before/after values. CSV and XLSX up to 50 MB.
+              Month-end exports, vendor price lists, headcount files: compare the old and new version without eyeballing thousands of rows or trusting that nothing slipped. We detect the key column automatically, compare every row, and show what was added, removed, or modified, with before/after values. CSV and XLSX up to 50 MB.
             </p>
           )}
         </header>
@@ -59,7 +59,7 @@ export default function App() {
                 <span><span className="font-semibold text-text-secondary">1,142</span> <span className="text-text-secondary">Unchanged</span></span>
               </div>
               <p className="mt-3 text-sm text-text-secondary">
-                Invoice <span className="font-medium text-text-primary">#4021</span> — Amount <span className="text-red">1,200.00</span> → <span className="text-green">1,320.00</span>, Status <span className="text-red">Pending</span> → <span className="text-green">Paid</span>. Download the full report as Excel or CSV.
+                Invoice <span className="font-medium text-text-primary">#4021</span>: Amount <span className="text-red">1,200.00</span> → <span className="text-green">1,320.00</span>, Status <span className="text-red">Pending</span> → <span className="text-green">Paid</span>. Download the full report as Excel or CSV.
               </p>
             </div>
           )}

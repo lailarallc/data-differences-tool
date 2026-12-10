@@ -76,7 +76,7 @@ export function computeDiff(
   for (const key of config.keyColumns) {
     if (!namesB.has(key)) {
       const hint = renamedFromA.has(key)
-        ? " It appears to have been renamed in File B — re-compare using the matching File B column as the key."
+        ? " It appears to have been renamed in File B. Re-compare using the matching File B column as the key."
         : "";
       warnings.push(
         `Key column "${key}" is not present in File B, so results may be unreliable.${hint}`
