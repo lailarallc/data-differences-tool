@@ -27,7 +27,7 @@ export function generateSummary(result: DiffResult): string {
       return "No material differences after tolerant matching. Every row matched on the key columns and every compared value is equivalent.";
     }
 
-    const excludedSentence = `No differences among the compared rows, but ${excludedRowCount} row${excludedRowCount === 1 ? "" : "s"} could not be matched because of duplicate or blank keys — the files are not necessarily identical.`;
+    const excludedSentence = `No differences among the compared rows, but ${excludedRowCount} row${excludedRowCount === 1 ? "" : "s"} could not be matched because of duplicate or blank keys. The files are not necessarily identical.`;
     return columnClause ? `${excludedSentence} ${columnClause}` : excludedSentence;
   }
 

@@ -65,7 +65,7 @@ export function ColumnPicker({ fileA, fileB, onCompare }: ColumnPickerProps) {
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
           Which column is the unique ID for each row? (e.g., Employee ID, Invoice Number, SKU.)
-          We've auto-detected one below — change it if needed, then click Compare.
+          We've auto-detected one below. Change it if needed, then click Compare.
         </p>
       </div>
 

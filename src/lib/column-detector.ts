@@ -308,7 +308,7 @@ export function detectKeyColumns(
     if (result.uniqueInBoth) {
       return {
         detected: [idColumn],
-        explanation: `Detected '${idColumn}' as key — all values unique in both files`,
+        explanation: `Detected '${idColumn}' as key: all values unique in both files`,
         candidates,
       };
     }
@@ -323,7 +323,7 @@ export function detectKeyColumns(
     if (result.uniqueInBoth) {
       return {
         detected: [col],
-        explanation: `Detected '${col}' as key — all values unique in both files`,
+        explanation: `Detected '${col}' as key: all values unique in both files`,
         candidates,
       };
     }
@@ -336,7 +336,7 @@ export function detectKeyColumns(
     if (result.uniqueInBoth) {
       return {
         detected: [keyColumn],
-        explanation: `Detected '${keyColumn}' as key — all values unique in both files`,
+        explanation: `Detected '${keyColumn}' as key: all values unique in both files`,
         candidates,
       };
     }
@@ -351,7 +351,7 @@ export function detectKeyColumns(
     if (result.uniqueInBoth) {
       return {
         detected: [col],
-        explanation: `Detected '${col}' as key — all values unique in both files`,
+        explanation: `Detected '${col}' as key: all values unique in both files`,
         candidates,
       };
     }
