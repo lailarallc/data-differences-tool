@@ -186,9 +186,14 @@ export function valuesAreEqual(
     if (!Number.isNaN(aNum) && !Number.isNaN(bNum)) {
       // Binary subtraction overshoots: 1.01 - 1.00 is 0.010000000000000009, so
       // a difference of exactly the chosen tolerance read as outside it. Allow
-      // a few units of rounding error, scaled to the operands' magnitude.
-      const roundingSlack =
-        4 * Number.EPSILON * Math.max(Math.abs(aNum), Math.abs(bNum), config.numericTolerance);
+      // a few units of rounding error, scaled to the operands' magnitude, but
+      // never more than a millionth of the tolerance itself. Uncapped, the slack
+      // grows with the operands (about 1.1 at 1.2e15), so two 16-digit IDs one
+      // apart compared equal even in exact mode.
+      const roundingSlack = Math.min(
+        4 * Number.EPSILON * Math.max(Math.abs(aNum), Math.abs(bNum)),
+        config.numericTolerance * 1e-6
+      );
       return Math.abs(aNum - bNum) <= config.numericTolerance + roundingSlack;
     }
   }
