@@ -377,3 +377,60 @@ describe("computeDiff", () => {
     expect(resultAB.summary.removedCount).toBe(resultBA.summary.addedCount);
   });
 });
+
+describe("computeDiff with a column typed differently in each file", () => {
+  // A CSV reads every cell as text; an XLSX of the same data reads dates and
+  // numbers natively. The comparison used File A's type only, so the result
+  // depended on which file was uploaded first.
+  function typedFile(
+    fileName: string,
+    types: Record<string, "text" | "number" | "date">,
+    rows: Record<string, unknown>[]
+  ): ParsedFile {
+    return {
+      fileName,
+      columns: Object.entries(types).map(([name, detectedType], index) => ({ name, detectedType, index })),
+      rows,
+      rowCount: rows.length,
+    };
+  }
+
+  const shipDate = new Date(Date.UTC(2024, 0, 15));
+
+  it("matches a text date against a date cell whichever file is first", () => {
+    const csv = typedFile("a.csv", { id: "text", shipped: "text" }, [{ id: "1", shipped: "1/15/2024" }]);
+    const xlsx = typedFile("b.xlsx", { id: "text", shipped: "date" }, [{ id: "1", shipped: shipDate }]);
+
+    expect(computeDiff(csv, xlsx, defaultConfig).summary.modifiedCount).toBe(0);
+    expect(computeDiff(xlsx, csv, defaultConfig).summary.modifiedCount).toBe(0);
+  });
+
+  it("matches a text number against a numeric cell whichever file is first", () => {
+    const csv = typedFile("a.csv", { id: "text", amount: "text" }, [{ id: "1", amount: "1,250.00" }]);
+    const xlsx = typedFile("b.xlsx", { id: "text", amount: "number" }, [{ id: "1", amount: 1250 }]);
+
+    expect(computeDiff(csv, xlsx, defaultConfig).summary.modifiedCount).toBe(0);
+    expect(computeDiff(xlsx, csv, defaultConfig).summary.modifiedCount).toBe(0);
+  });
+
+  it("still reports a real change across the type mismatch", () => {
+    const csv = typedFile("a.csv", { id: "text", amount: "text" }, [{ id: "1", amount: "1,250.00" }]);
+    const xlsx = typedFile("b.xlsx", { id: "text", amount: "number" }, [{ id: "1", amount: 1300 }]);
+
+    expect(computeDiff(csv, xlsx, defaultConfig).summary.modifiedCount).toBe(1);
+    expect(computeDiff(xlsx, csv, defaultConfig).summary.modifiedCount).toBe(1);
+  });
+
+  it("matches rows on a date key typed as text in one file and date in the other", () => {
+    const config: DiffConfig = { ...defaultConfig, keyColumns: ["shipped"] };
+    const csv = typedFile("a.csv", { shipped: "text", qty: "text" }, [{ shipped: "1/15/2024", qty: "5" }]);
+    const xlsx = typedFile("b.xlsx", { shipped: "date", qty: "text" }, [{ shipped: shipDate, qty: "5" }]);
+
+    for (const [a, b] of [[csv, xlsx], [xlsx, csv]] as const) {
+      const result = computeDiff(a, b, config);
+      expect(result.summary.addedCount).toBe(0);
+      expect(result.summary.removedCount).toBe(0);
+      expect(result.summary.unchangedCount).toBe(1);
+    }
+  });
+});
