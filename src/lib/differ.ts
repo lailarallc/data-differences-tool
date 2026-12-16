@@ -4,7 +4,7 @@ import { valuesAreEqual, normalizeValue } from "@/lib/normalizer";
 
 const KEY_SEPARATOR = "\x00";
 
-const TEXT_META = (name: string): ColumnMetadata => ({ name, detectedType: "text", index: 0 });
+const textMeta = (name: string): ColumnMetadata => ({ name, detectedType: "text", index: 0 });
 
 // The type a column pair is compared as. Each file's type comes from its own
 // cells, and a CSV reads every cell as text while an XLSX of the same data
@@ -14,20 +14,21 @@ const TEXT_META = (name: string): ColumnMetadata => ({ name, detectedType: "text
 // and the other is a date or number, compare as the specific type; the date
 // and number normalizers fall back to the trimmed text for values they cannot
 // read, so nothing is coerced that does not parse. A text-formatted ("@")
-// column, a number-vs-date pair, or matching types keep File A's type as before.
+// column on either side is compared as text, since its leading zeros are data.
+// A number-vs-date pair, or matching types, keep File A's type as before.
 function resolveComparisonMeta(
   name: string,
   metaA: ColumnMetadata | undefined,
   metaB: ColumnMetadata | undefined
 ): ColumnMetadata {
-  if (!metaA) return metaB ?? TEXT_META(name);
+  if (!metaA) return metaB ?? textMeta(name);
   if (!metaB || metaA.detectedType === metaB.detectedType) return metaA;
-  if (metaA.formatString === "@" || metaB.formatString === "@") return metaA;
-  const typeA = metaA.detectedType;
-  const typeB = metaB.detectedType;
+  if (metaA.formatString === "@") return metaA;
+  if (metaB.formatString === "@") return { ...metaB, name: metaA.name };
   const isLoose = (t: ColumnMetadata["detectedType"]) => t === "text" || t === "unknown";
-  if (isLoose(typeA) && !isLoose(typeB)) return { ...metaA, detectedType: typeB };
-  if (typeA === "unknown") return { ...metaA, detectedType: typeB };
+  if (isLoose(metaA.detectedType) && !isLoose(metaB.detectedType)) {
+    return { ...metaA, detectedType: metaB.detectedType };
+  }
   return metaA;
 }
 
@@ -41,7 +42,7 @@ function buildCompositeKey(
     .map((col) => {
       const val = row[col];
       if (val == null || val === "") return "";
-      const meta = columnMeta.get(col) ?? TEXT_META(col);
+      const meta = columnMeta.get(col) ?? textMeta(col);
       const normalized = normalizeValue(val, meta, config);
       return config.caseSensitive ? normalized : normalized.toLowerCase();
     })
