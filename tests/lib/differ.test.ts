@@ -421,6 +421,25 @@ describe("computeDiff with a column typed differently in each file", () => {
     expect(computeDiff(xlsx, csv, defaultConfig).summary.modifiedCount).toBe(1);
   });
 
+  it("keeps a text-formatted column as text, so lost leading zeros still show", () => {
+    const formatted: ParsedFile = {
+      ...typedFile("a.xlsx", { id: "text", sku: "text" }, [{ id: "1", sku: "007891" }]),
+    };
+    formatted.columns[1] = { ...formatted.columns[1]!, formatString: "@" };
+    const numeric = typedFile("b.xlsx", { id: "text", sku: "number" }, [{ id: "1", sku: 7891 }]);
+
+    expect(computeDiff(formatted, numeric, defaultConfig).summary.modifiedCount).toBe(1);
+    expect(computeDiff(numeric, formatted, defaultConfig).summary.modifiedCount).toBe(1);
+  });
+
+  it("compares unparseable text against a numeric column as text", () => {
+    const csv = typedFile("a.csv", { id: "text", amount: "text" }, [{ id: "1", amount: "N/A" }]);
+    const xlsx = typedFile("b.xlsx", { id: "text", amount: "number" }, [{ id: "1", amount: 0 }]);
+
+    expect(computeDiff(csv, xlsx, defaultConfig).summary.modifiedCount).toBe(1);
+    expect(computeDiff(xlsx, csv, defaultConfig).summary.modifiedCount).toBe(1);
+  });
+
   it("matches rows on a date key typed as text in one file and date in the other", () => {
     const config: DiffConfig = { ...defaultConfig, keyColumns: ["shipped"] };
     const csv = typedFile("a.csv", { shipped: "text", qty: "text" }, [{ shipped: "1/15/2024", qty: "5" }]);
