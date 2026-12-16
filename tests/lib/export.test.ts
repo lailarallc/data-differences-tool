@@ -241,6 +241,26 @@ describe("exportToExcel", () => {
     expect(metrics.get("Duplicate/blank keys excluded")).toBe(4);
   });
 
+  it("records the comparison settings so a reader can tell what counted as a change", async () => {
+    async function settings(config: DiffResult["config"]) {
+      const workbook = await loadWorkbook(await exportToExcel(makeDiffResult({ config })));
+      const rows = new Map<string, unknown>();
+      workbook.getWorksheet("Summary")!.eachRow((row) => {
+        const label = row.getCell(1).value;
+        if (typeof label === "string") rows.set(label, row.getCell(2).value);
+      });
+      return rows;
+    }
+
+    const exact = await settings({ keyColumns: ["id"], caseSensitive: true, numericTolerance: 1e-9 });
+    expect(exact.get("Numeric tolerance")).toBe("Exact");
+    expect(exact.get("Case-sensitive")).toBe("Yes");
+
+    const loose = await settings({ keyColumns: ["id"], caseSensitive: false, numericTolerance: 0.5 });
+    expect(loose.get("Numeric tolerance")).toBe("Numbers within 0.5 treated as equal");
+    expect(loose.get("Case-sensitive")).toBe("No");
+  });
+
   it("writes a Changes sheet with a header and one color-coded row per change", async () => {
     const result = makeDiffResult({
       summary: {
