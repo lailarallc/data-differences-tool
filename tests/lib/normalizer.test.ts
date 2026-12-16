@@ -175,6 +175,22 @@ describe("valuesAreEqual", () => {
       expect(valuesAreEqual("100", "101", numericColumn, defaultConfig)).toBe(false);
     });
 
+    it("treats a difference exactly equal to the tolerance as equal despite float error", () => {
+      // 1.01 - 1.00 is 0.010000000000000009 in binary floating point, which
+      // read as "outside a 0.01 tolerance" before the comparison allowed a few
+      // units of rounding error.
+      const config: DiffConfig = { ...defaultConfig, numericTolerance: 0.01 };
+      expect(valuesAreEqual("1.01", "1.00", numericColumn, config)).toBe(true);
+      const tenth: DiffConfig = { ...defaultConfig, numericTolerance: 0.1 };
+      expect(valuesAreEqual("1000000.1", "1000000", numericColumn, tenth)).toBe(true);
+    });
+
+    it("still flags a difference just past the tolerance", () => {
+      const config: DiffConfig = { ...defaultConfig, numericTolerance: 0.01 };
+      expect(valuesAreEqual("1.02", "1.00", numericColumn, config)).toBe(false);
+      expect(valuesAreEqual("1.0101", "1.00", numericColumn, config)).toBe(false);
+    });
+
     it("treats a thousands-grouped number as equal to its bare form", () => {
       expect(valuesAreEqual("1,000", "1000", numericColumn, defaultConfig)).toBe(true);
     });
