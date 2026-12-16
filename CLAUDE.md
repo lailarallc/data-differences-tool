@@ -1,6 +1,6 @@
 ﻿## Design System
 
-Read `../lailara-design-system/LAILARA_DESIGN_SYSTEM.md` before any visual work — colors, typography, layout, components, charts, voice, interactions. It is the single source of truth.
+Read `../../reference/lailara-design-system/LAILARA_DESIGN_SYSTEM.md` (absolute: `C:\Users\mssha\projects\reference\lailara-design-system\LAILARA_DESIGN_SYSTEM.md`) before any visual work — colors, typography, layout, components, charts, voice, interactions. It is the single source of truth.
 
 ---
 # data-differences-tool — Project Context for Claude
