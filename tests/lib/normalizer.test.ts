@@ -191,6 +191,19 @@ describe("valuesAreEqual", () => {
       expect(valuesAreEqual("1.0101", "1.00", numericColumn, config)).toBe(false);
     });
 
+    it("flags 16-digit integers one apart in exact mode", () => {
+      // Rounding slack scaled to the operands once let these compare equal.
+      expect(valuesAreEqual("1234567890123456", "1234567890123457", numericColumn, defaultConfig)).toBe(false);
+      expect(valuesAreEqual(1234567890123456, 1234567890123457, numericColumn, defaultConfig)).toBe(false);
+    });
+
+    it("applies the tolerance boundary the same way for negative values in either order", () => {
+      const config: DiffConfig = { ...defaultConfig, numericTolerance: 0.01 };
+      expect(valuesAreEqual("-1.00", "-1.01", numericColumn, config)).toBe(true);
+      expect(valuesAreEqual("-1.01", "-1.00", numericColumn, config)).toBe(true);
+      expect(valuesAreEqual("-1.00", "-1.02", numericColumn, config)).toBe(false);
+    });
+
     it("treats a thousands-grouped number as equal to its bare form", () => {
       expect(valuesAreEqual("1,000", "1000", numericColumn, defaultConfig)).toBe(true);
     });
