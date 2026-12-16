@@ -184,7 +184,12 @@ export function valuesAreEqual(
     const bNum = Number(bStr);
 
     if (!Number.isNaN(aNum) && !Number.isNaN(bNum)) {
-      return Math.abs(aNum - bNum) <= config.numericTolerance;
+      // Binary subtraction overshoots: 1.01 - 1.00 is 0.010000000000000009, so
+      // a difference of exactly the chosen tolerance read as outside it. Allow
+      // a few units of rounding error, scaled to the operands' magnitude.
+      const roundingSlack =
+        4 * Number.EPSILON * Math.max(Math.abs(aNum), Math.abs(bNum), config.numericTolerance);
+      return Math.abs(aNum - bNum) <= config.numericTolerance + roundingSlack;
     }
   }
 
