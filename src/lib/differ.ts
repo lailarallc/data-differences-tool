@@ -4,6 +4,33 @@ import { valuesAreEqual, normalizeValue } from "@/lib/normalizer";
 
 const KEY_SEPARATOR = "\x00";
 
+const TEXT_META = (name: string): ColumnMetadata => ({ name, detectedType: "text", index: 0 });
+
+// The type a column pair is compared as. Each file's type comes from its own
+// cells, and a CSV reads every cell as text while an XLSX of the same data
+// reads dates and numbers natively. Using File A's type alone made the result
+// depend on upload order: a text "1/15/2024" against a Date cell matched one
+// way round and differed the other. When one side is plain text (or empty)
+// and the other is a date or number, compare as the specific type; the date
+// and number normalizers fall back to the trimmed text for values they cannot
+// read, so nothing is coerced that does not parse. A text-formatted ("@")
+// column, a number-vs-date pair, or matching types keep File A's type as before.
+function resolveComparisonMeta(
+  name: string,
+  metaA: ColumnMetadata | undefined,
+  metaB: ColumnMetadata | undefined
+): ColumnMetadata {
+  if (!metaA) return metaB ?? TEXT_META(name);
+  if (!metaB || metaA.detectedType === metaB.detectedType) return metaA;
+  if (metaA.formatString === "@" || metaB.formatString === "@") return metaA;
+  const typeA = metaA.detectedType;
+  const typeB = metaB.detectedType;
+  const isLoose = (t: ColumnMetadata["detectedType"]) => t === "text" || t === "unknown";
+  if (isLoose(typeA) && !isLoose(typeB)) return { ...metaA, detectedType: typeB };
+  if (typeA === "unknown") return { ...metaA, detectedType: typeB };
+  return metaA;
+}
+
 function buildCompositeKey(
   row: Record<string, unknown>,
   keyColumns: string[],
@@ -14,7 +41,7 @@ function buildCompositeKey(
     .map((col) => {
       const val = row[col];
       if (val == null || val === "") return "";
-      const meta = columnMeta.get(col) ?? { name: col, detectedType: "text" as const, index: 0 };
+      const meta = columnMeta.get(col) ?? TEXT_META(col);
       const normalized = normalizeValue(val, meta, config);
       return config.caseSensitive ? normalized : normalized.toLowerCase();
     })
@@ -61,11 +88,20 @@ export function computeDiff(
   const colMetaMapA = new Map(fileA.columns.map((c) => [c.name, c]));
   const colMetaMapB = new Map(fileB.columns.map((c) => [c.name, c]));
 
+  // Both files must build keys with the same type, or a date key typed as text
+  // in one file and as a date in the other never matches.
+  const keyMeta = new Map(
+    config.keyColumns.map((col) => [
+      col,
+      resolveComparisonMeta(col, colMetaMapA.get(col), colMetaMapB.get(col)),
+    ])
+  );
+
   const { index: indexA, duplicates: dupsA } = buildRowIndex(
-    fileA.rows, config.keyColumns, colMetaMapA, config
+    fileA.rows, config.keyColumns, keyMeta, config
   );
   const { index: indexB, duplicates: dupsB } = buildRowIndex(
-    fileB.rows, config.keyColumns, colMetaMapB, config
+    fileB.rows, config.keyColumns, keyMeta, config
   );
 
   // A key column the user picked from File A may not exist in File B (e.g. it
@@ -134,11 +170,7 @@ export function computeDiff(
     for (const { nameA, nameB } of comparisonColumns) {
       if (config.keyColumns.includes(nameA)) continue;
 
-      const colMeta = colMetaMapA.get(nameA) ?? {
-        name: nameA,
-        detectedType: "text" as const,
-        index: 0,
-      };
+      const colMeta = resolveComparisonMeta(nameA, colMetaMapA.get(nameA), colMetaMapB.get(nameB));
 
       const valA = rowA[nameA];
       const valB = rowB[nameB];
