@@ -35,6 +35,18 @@ function stripNumericFormatting(value: unknown): string {
   return trimmed.replace(/,/g, "");
 }
 
+// Plain decimal or exponent notation, nothing else. Number() alone accepts ""
+// and whitespace (as 0), hex ("0x10" as 16) and "Infinity", so a blank-looking
+// or code-like text cell compared equal to a number it does not represent.
+const PLAIN_NUMBER = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
+
+// The numeric value of a cell after stripping currency and thousands
+// separators, or NaN when what is left is not a plain number.
+function parseNumeric(value: unknown): number {
+  const str = stripNumericFormatting(value);
+  return PLAIN_NUMBER.test(str) ? Number(str) : NaN;
+}
+
 // Excel epoch: Jan 0, 1900 = serial 1. JS epoch offset: 25569 days.
 const EXCEL_SERIAL_MIN = 1;
 const EXCEL_SERIAL_MAX = 2958465;
@@ -59,8 +71,7 @@ function excelSerialToISO(serial: number): string {
 function normalizeNumeric(value: unknown): string {
   if (value == null || value === "") return "";
 
-  const str = stripNumericFormatting(value);
-  const num = Number(str);
+  const num = parseNumeric(value);
   if (Number.isNaN(num)) return String(value).trim();
   return String(num);
 }
@@ -178,10 +189,8 @@ export function valuesAreEqual(
 
   // For numeric columns, compare with tolerance
   if (columnMeta.detectedType === "number") {
-    const aStr = stripNumericFormatting(a);
-    const bStr = stripNumericFormatting(b);
-    const aNum = Number(aStr);
-    const bNum = Number(bStr);
+    const aNum = parseNumeric(a);
+    const bNum = parseNumeric(b);
 
     if (!Number.isNaN(aNum) && !Number.isNaN(bNum)) {
       // Binary subtraction overshoots: 1.01 - 1.00 is 0.010000000000000009, so

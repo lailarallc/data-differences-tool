@@ -191,6 +191,22 @@ describe("valuesAreEqual", () => {
       expect(valuesAreEqual("1.0101", "1.00", numericColumn, config)).toBe(false);
     });
 
+    it("does not read a whitespace-only or currency-only cell as zero", () => {
+      expect(valuesAreEqual("   ", "0", numericColumn, defaultConfig)).toBe(false);
+      expect(valuesAreEqual("$", 0, numericColumn, defaultConfig)).toBe(false);
+    });
+
+    it("does not read hex or Infinity text as a number", () => {
+      expect(valuesAreEqual("0x10", "16", numericColumn, defaultConfig)).toBe(false);
+      expect(valuesAreEqual("Infinity", "Infinity", numericColumn, defaultConfig)).toBe(true);
+      expect(normalizeValue("0x10", numericColumn, defaultConfig)).toBe("0x10");
+    });
+
+    it("still reads exponent notation and a leading plus sign", () => {
+      expect(valuesAreEqual("1.5e3", "1500", numericColumn, defaultConfig)).toBe(true);
+      expect(valuesAreEqual("+12", "12", numericColumn, defaultConfig)).toBe(true);
+    });
+
     it("flags 16-digit integers one apart in exact mode", () => {
       // Rounding slack scaled to the operands once let these compare equal.
       expect(valuesAreEqual("1234567890123456", "1234567890123457", numericColumn, defaultConfig)).toBe(false);
