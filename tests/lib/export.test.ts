@@ -259,6 +259,9 @@ describe("exportToExcel", () => {
     const loose = await settings({ keyColumns: ["id"], caseSensitive: false, numericTolerance: 0.5 });
     expect(loose.get("Numeric tolerance")).toBe("Numbers within 0.5 treated as equal");
     expect(loose.get("Case-sensitive")).toBe("No");
+
+    const zero = await settings({ keyColumns: ["id"], caseSensitive: true, numericTolerance: 0 });
+    expect(zero.get("Numeric tolerance")).toBe("Exact");
   });
 
   it("writes a Changes sheet with a header and one color-coded row per change", async () => {
