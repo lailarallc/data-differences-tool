@@ -9,6 +9,44 @@ For things that didn't work, see FAILURES.md.
 
 ---
 
+## 2026-12-16 — /improve batch (scheduled, no owner interview)
+
+**Branch / worktree:** `claude/improve-2026-12-16` at
+`C:\Users\mssha\projects\published\data-differences-tool-improve-2026-12-16`.
+Local commits only: not pushed, not merged, not deployed.
+
+**History this file had not recorded (from git log):** 2026-08-03 to 08-10
+client-mode conversion (engagement scaffold, deploy guard, no-network test,
+demo golden gated in CI; PR #1). 2026-09-04 og:image and large Twitter card.
+2026-09-23 audit-only pass, gitleaks pre-commit hook. 2026-10-01 vendored
+canon refresh. 2026-12-05 PR #2: numeric tolerance control and rename
+detection by shared words and near numeric values. 2026-12-09 PRs #3 and #4:
+footer line, em/en dashes removed from visitor copy. 2026-12-12 PR #5: README
+footer.
+
+**Did (8 commits):** tolerance boundary fix; cross-file column type resolution
+(values and keys); Excel Summary records tolerance and case; CLAUDE.md
+design-system path; then review fixes: capped rounding slack (P1), strict
+plain-number parsing, "@" honoured on either side, shared exact-tolerance
+constant. Tests 119 to 133, all passing; golden, drift gate, tsc and build clean.
+
+**Next:** Shawn reviews and merges the branch (main deploys to
+diff.lailarallc.com on push). Then PLAN task 9 (east-of-UTC dates).
+
+**Needs you:**
+1. Merge `claude/improve-2026-12-16`: a push to main deploys the live site. Recommend merge; tests and build are green.
+2. Blank-key matching (open since 2026-07-27): two unrelated blank-key rows still match as "modified". Recommend keep as-is; the excluded-row count discloses it.
+3. Leading-zero text keys ("007" vs "7") now collapse to one key when the other file's key column is numeric. Took the safe default of accepting it (DECISIONS 2026-12-16). Recommend keep.
+4. Number-vs-date column pairs still take File A's type, so they remain upload-order dependent. Recommend keep until a real file shows the case.
+
+**Found, left alone (not ours to touch):** local branches `u19-bootstrap`
+(2026-11-17, also on origin) and `client-mode-2026-08` (2026-09-23) are not
+merged to main. Remote branches `dashes`, `feat/tolerance-and-rename`,
+`footer-line-add`, `claude/wizardly-vaughan-4afe26` remain on origin. The
+shared checkout is on `main`, 4 behind origin.
+
+---
+
 ## 2026-07-31 17:35 — /wrap
 
 **Started from:** v1.1 arc complete, clean tree, 100 tests, all deployed. User

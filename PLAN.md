@@ -5,6 +5,46 @@ session. For session-by-session state, see HANDOFF.md.
 
 ---
 
+## Current arc: Improvement pass, 2026-12-16 (comparison correctness)
+
+**Goal:** Improvement pass: make the comparison give the same answer whichever
+file is uploaded first, make the new tolerance control behave at its boundary,
+and make the downloaded report say which settings produced it.
+
+**Why this arc, why now:** Scheduled /improve batch (2026-12-16; the
+2026-09-23 audit set the next review for 2026-12-22). No owner interview
+(batch run); owner concerns taken from the 2026-09-23 audit and open PLAN
+items. Audit found: cell comparison used File A's column type only (open since
+the 2026-09-23 audit); the tolerance control added in #2 (2026-12-05) rejected
+a difference exactly equal to the tolerance and was not recorded in the
+report; CLAUDE.md pointed at a design-system path that does not exist.
+
+**Tasks:**
+- [x] Tolerance boundary: a difference equal to the tolerance counts as equal (rounding slack, capped so exact mode still separates 16-digit integers).
+- [x] Compare a column by a type both files agree on, for values and for keys; a text-formatted ("@") column on either side stays text.
+- [x] Read a cell as a number only when it is a plain number (no blank-as-0, no hex).
+- [x] Excel Summary sheet records numeric tolerance and case setting; one shared exact-tolerance constant.
+- [x] CLAUDE.md design-system path.
+- [x] Record the Aug client-mode conversion, Sep og:image and Dec PRs #2 to #5 in HANDOFF.
+
+**Out of scope (deferred, with reason):**
+- PLAN task 9, east-of-UTC `Date`-object dates: needs reading raw cell text instead of SheetJS's parsed `Date`; cannot be verified in this US-Eastern session without a `TZ=Asia/Tokyo` harness. Still open.
+- Number-vs-date column pairs still take File A's type (review P3). Resolving them to date would read real numbers as Excel serials; needs a ruling on which is safer.
+- Text keys that differ only in leading zeros ("007" vs "7") now collapse to one key when the other file's key column is numeric, and drop into the excluded-row count (review P2, anchor 50). Accepted for now; see DECISIONS.
+- On-screen display of the comparison settings (tolerance, case). The Excel summary carries them; the screen and CSV do not. Small UI change; needs a design-system pass.
+- Text "1" read as 2001-01-01 by `normalizeDate`'s dayjs fallback when a text column is compared as date (pre-existing in date columns, wider reach now).
+- Apple touch icon, full real-file click-through QA, live OG check (older v1.1 items below).
+
+**Definition of done:**
+- [x] `computeDiff(A, B)` and `computeDiff(B, A)` agree for text-vs-date, text-vs-number and "@"-vs-number columns (tests in `tests/lib/differ.test.ts`).
+- [x] `valuesAreEqual("1.01", "1.00")` at 0.01 is equal; 16-digit integers one apart are not equal in exact mode (tests in `tests/lib/normalizer.test.ts`).
+- [x] Excel Summary sheet lists "Numeric tolerance" and "Case-sensitive" (test in `tests/lib/export.test.ts`).
+- [x] Full suite, demo golden, drift gate, `tsc -b` and `vite build` pass.
+
+---
+
+## Previous arc (v1.1 polish), open items kept below
+
 ## Goal
 
 Make the Data Differences Tool presentable enough to hand a CEO, CFO, or
@@ -242,3 +282,10 @@ check again.
 - **Top concerns:** Cell comparison uses only File A's detected column type (differ.ts), so swapping files or comparing CSV vs XLSX can flip results or flag rows whose displayed values look identical (e.g. text date vs Date object). The east-of-UTC Date-branch defect (task 9) is still open. Local checkout sits on the merged client-mode-2026-08 branch, behind origin/main, and HANDOFF/PLAN do not record the Aug client-mode conversion or the Sep og:image commit; CLAUDE.md design-system path is broken.
 - **Action taken:** Audit only — no fixes this session
 - **Next review:** 2026-12-22
+
+### 2026-12-16 — Improvement pass (scheduled batch)
+- **Trigger:** Scheduled /improve batch (due 2026-12-22 per the 2026-09-23 audit). Run without owner interview.
+- **What was reviewed:** src/lib (differ, normalizer, column-detector, export), the tolerance and rename-detection code added in #2, workflow files, CI, tests, deps, secrets (gitleaks: history and tree clean). Code review: ce-code-review report-only (correctness, testing, maintainability, project-standards, kieran-typescript, learnings): 1 P1, 5 P2, 6 P3.
+- **What was fixed (8 commits on claude/improve-2026-12-16):** tolerance boundary (1.01 vs 1.00 at 0.01); cross-file column type resolution for values and keys; Excel summary records tolerance and case; CLAUDE.md design-system path; review fixes: capped the rounding slack (P1: 16-digit integers one apart compared equal in exact mode), strict plain-number parsing (blank-as-0, hex), "@" text format honoured on either side, shared exact-tolerance constant. Tests 119 to 133.
+- **Deferred:** PLAN task 9 (east-of-UTC dates); number-vs-date pairs keep File A's type; leading-zero text keys collapsing against a numeric key column; on-screen settings display; blank-key matching (owner question from 2026-07-27, still open).
+- **Next review:** 2027-01-15 (30 days; active, PRs merged in December).

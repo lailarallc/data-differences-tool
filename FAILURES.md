@@ -31,6 +31,55 @@ quarto" or "scope, scrollytelling, decoration"]
 
 ## Entries
 
+### 2026-12-16 — Tolerance rounding slack scaled to the operands hid real differences
+
+**Attempted:** Fixed the tolerance boundary (1.01 vs 1.00 at 0.01 read as
+changed) by allowing `4 * Number.EPSILON * max(|a|, |b|, tolerance)` of slack.
+
+**Why it didn't work:** The slack grows with the operands: about 1.1 at
+1.2e15. Two 16-digit IDs one apart compared equal even at the exact default
+tolerance. The new tests only probed small values, so they passed. The code
+review's correctness reviewer caught it.
+
+**What we tried instead:** Capped the slack at a millionth of the tolerance
+(`bf3a9ad`), with a 16-digit test and a negative-value boundary test.
+
+**Status:** Resolved
+
+**Tags:** tolerance, floating-point, normalizer, code-review
+
+### 2026-12-16 — "Keep File A's type" for text-formatted columns was still order-dependent
+
+**Attempted:** In the cross-file type resolution (`3de0a0f`), any "@"
+(text-formatted) column kept File A's type.
+
+**Why it didn't work:** With File A numeric and File B "@", the pair compared
+as numbers, so "007891" matched 7891; the other way round it compared as text
+and differed. A test running both orders failed.
+
+**What we tried instead:** "@" on either side means compare as text (`8dd0ca8`).
+
+**Status:** Resolved
+
+**Tags:** column-types, differ, upload-order, leading-zeros
+
+### 2026-12-16 — A rename-pair test for cross-file types tested the rename heuristic instead
+
+**Attempted:** A test with File A `ship_date` (text) and File B `ship_dt`
+(Date cells), expecting the renamed pair to compare as dates.
+
+**Why it didn't work:** Rename detection scores content overlap on raw
+`String()` values; "1/15/2024" and a `Date`'s string form share nothing, so
+the columns came out as removed/added and nothing was compared. The test
+measured `analyzeColumns`, not type resolution.
+
+**What we tried instead:** Dropped the test. Rename detection across
+CSV/XLSX type differences is a separate gap, not fixed.
+
+**Status:** Open (rename detection does not normalize values before scoring)
+
+**Tags:** rename-detection, column-detector, testing
+
 ### 2026-07-31 — Testing the decompression-bomb guard by round-tripping a huge-range XLSX hangs the writer
 
 **Attempted:** To test the new parser cell-count cap, built a worksheet with

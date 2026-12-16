@@ -93,6 +93,26 @@ Each entry:
 - **Scope:** `src/lib/normalizer.ts` — `normalizeNumeric`, `valuesAreEqual`, `stripNumericFormatting`
 - **Do not:** Reintroduce an unconditional `.replace(/,/g, "")` on numeric input, or fix one of the two numeric paths without the other — they must agree or equal numbers report as changed (and vice-versa).
 
+### 2026-12-16 — Compare a column by a type both files agree on
+- **Why:** Each file's column type comes from its own cells, and a CSV reads every cell as text while an XLSX reads dates and numbers natively. The differ used File A's type for values and each file's own type for keys, so a CSV-vs-XLSX comparison gave different answers depending on upload order, and a date key typed differently in each file matched no rows. When one side is text or empty and the other is a date or number, the pair is compared as the specific type; the date and number normalizers fall back to text for values they cannot read. A text-formatted ("@") column on either side is compared as text, because its leading zeros are data. Number-vs-date pairs keep File A's type (unresolved: resolving to date would read real numbers as Excel serials).
+- **Scope:** `src/lib/differ.ts` `resolveComparisonMeta`, used for every compared column pair (matched and renamed) and every key column in both files' row indexes.
+- **Do not:** Pick a column's comparison type from one file alone at any of the three call sites (value comparison, File A key index, File B key index); all three take the type from `resolveComparisonMeta`.
+
+### 2026-12-16 — Accept leading-zero text keys collapsing against a numeric key column (batch safe default)
+- **Why:** Review finding (P2, anchor 50): once a text key column is compared as a number because the other file's key column is numeric, "007" and "7" in the text file become one key and both rows drop into the excluded-row count. The other file has already lost the zeros (it stores numbers), so matching "007" to 7 is the likelier intent, and the excluded count discloses the collapse. A text-formatted ("@") column is exempt. Recorded for review, not changed.
+- **Scope:** `src/lib/differ.ts` key building
+- **Do not:** none
+
+### 2026-12-16 — Numeric tolerance allows rounding slack capped at a millionth of the tolerance
+- **Why:** 1.01 - 1.00 is 0.010000000000000009, so a difference equal to the 0.01 tolerance read as outside it. A slack of 4 units of rounding error scaled to the operands fixes that, but uncapped it reached about 1.1 at 1.2e15 and made 16-digit IDs one apart compare equal in exact mode (review P1). The cap keeps exact mode exact.
+- **Scope:** `src/lib/normalizer.ts` `valuesAreEqual`
+- **Do not:** Scale the slack by operand magnitude without the tolerance-relative cap.
+
+### 2026-12-16 — A cell is a number only when it is plain decimal or exponent notation
+- **Why:** `Number()` reads "" and whitespace as 0, "0x10" as 16 and "Infinity" as a number. With text columns now compared as numbers against a numeric column, a blank-looking or code-like cell compared equal to a number it does not represent. Both numeric paths share `parseNumeric`.
+- **Scope:** `src/lib/normalizer.ts` `normalizeNumeric`, `valuesAreEqual`
+- **Do not:** Call `Number()` on cell text in either numeric path without the `PLAIN_NUMBER` check.
+
 ---
 
 ## Visualization
@@ -112,6 +132,11 @@ Each entry:
 - **Why:** The Excel Summary sheet writes `generateSummary()` verbatim, so any dishonest verdict on screen shipped in the downloadable report too — that is how the false "Files are identical" sentence reached Excel. When the UI gained a "formatting normalized" tag, both exports gained a `Normalized` column in the same commit so the artifact a CFO opens says what the browser said.
 - **Scope:** `src/lib/export.ts`, `src/components/`
 - **Do not:** Add a caveat, warning, or qualifier to the UI without checking whether the Excel and CSV exports carry it too.
+
+### 2026-12-16 — The Excel summary records the comparison settings
+- **Why:** The tolerance control (added in #2) changes what counts as a difference, and the workbook outlives the screen it came from. The Summary sheet lists "Numeric tolerance" ("Exact" at or below `DEFAULT_NUMERIC_TOLERANCE`) and "Case-sensitive". The screen and the CSV export do not show them yet (deferred; the screen shows the controls the user just set, the CSV has no summary block).
+- **Scope:** `src/lib/export.ts` `exportToExcel`
+- **Do not:** none
 
 ---
 
