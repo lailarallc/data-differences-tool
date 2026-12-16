@@ -53,6 +53,14 @@ function buildExportRows(result: DiffResult): ExportRow[] {
   return rows;
 }
 
+// The engine's default tolerance (1e-9) only absorbs floating-point noise, so
+// it reads as an exact comparison.
+const EXACT_TOLERANCE = 1e-9;
+
+function describeTolerance(tolerance: number): string {
+  return tolerance <= EXACT_TOLERANCE ? "Exact" : `Numbers within ${tolerance} treated as equal`;
+}
+
 function formatKey(change: RowChange, keyColumns: string[]): string {
   return keyColumns.map((col) => formatCellValue(change.keyValues[col])).join(" | ");
 }
@@ -77,6 +85,11 @@ export async function exportToExcel(result: DiffResult): Promise<Blob> {
   summarySheet.addRow(["Duplicate/blank keys excluded", result.summary.excludedRowCount ?? 0]);
   summarySheet.addRow([]);
   summarySheet.addRow(["Key columns used", result.keyColumnsUsed.join(", ")]);
+  // The tolerance and case setting decide what counts as a change. A report run
+  // at a 1.0 tolerance that says "no differences" means something different
+  // from one run exact, and the workbook outlives the screen it came from.
+  summarySheet.addRow(["Numeric tolerance", describeTolerance(result.config.numericTolerance)]);
+  summarySheet.addRow(["Case-sensitive", result.config.caseSensitive ? "Yes" : "No"]);
 
   summarySheet.getColumn(1).width = 20;
   summarySheet.getColumn(2).width = 15;
