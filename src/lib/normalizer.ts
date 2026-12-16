@@ -16,6 +16,12 @@ const DATE_FORMATS = [
   "MMMM D, YYYY",
 ];
 
+// The tolerance an "exact" comparison uses: wide enough to absorb
+// floating-point noise, too narrow to hide any real difference. The workflow
+// applies it when the user picks "0 (exact)", and the export labels any
+// tolerance at or below it as exact.
+export const DEFAULT_NUMERIC_TOLERANCE = 1e-9;
+
 const CURRENCY_SYMBOLS = /[$€£]/g; // $, euro, pound
 
 // A number whose commas, if present, are valid thousands separators.

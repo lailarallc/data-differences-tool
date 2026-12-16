@@ -2,6 +2,7 @@ import type ExcelJSType from "exceljs";
 import type { DiffResult, RowChange } from "@/types";
 import { generateSummary } from "@/lib/summary-generator";
 import { formatCellValue } from "@/lib/display";
+import { DEFAULT_NUMERIC_TOLERANCE } from "@/lib/normalizer";
 
 let ExcelJS: typeof ExcelJSType;
 
@@ -53,12 +54,8 @@ function buildExportRows(result: DiffResult): ExportRow[] {
   return rows;
 }
 
-// The engine's default tolerance (1e-9) only absorbs floating-point noise, so
-// it reads as an exact comparison.
-const EXACT_TOLERANCE = 1e-9;
-
 function describeTolerance(tolerance: number): string {
-  return tolerance <= EXACT_TOLERANCE ? "Exact" : `Numbers within ${tolerance} treated as equal`;
+  return tolerance <= DEFAULT_NUMERIC_TOLERANCE ? "Exact" : `Numbers within ${tolerance} treated as equal`;
 }
 
 function formatKey(change: RowChange, keyColumns: string[]): string {

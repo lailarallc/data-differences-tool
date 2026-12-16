@@ -1,8 +1,7 @@
 import { useReducer, useCallback, useEffect } from "react";
 import type { DiffConfig, DiffResult, ParsedFile, WorkflowState, WorkflowStep } from "@/types";
 import { computeDiff } from "@/lib/differ";
-
-const DEFAULT_NUMERIC_TOLERANCE = 1e-9;
+import { DEFAULT_NUMERIC_TOLERANCE } from "@/lib/normalizer";
 const MAX_ROW_COUNT = 200_000;
 
 type Action =
