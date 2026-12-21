@@ -82,6 +82,33 @@ function normalizeNumeric(value: unknown): string {
   return String(num);
 }
 
+/**
+ * The calendar day of a date-only `Date`, or null when the value carries a time.
+ *
+ * SheetJS anchors a parsed date two ways: ISO text ("2024-01-15") at UTC
+ * midnight, slash text ("01/15/2024") at local midnight. Reading UTC parts
+ * alone gives the previous day east of UTC for local-midnight dates (midnight
+ * Jan 15 in Tokyo is 15:00 Jan 14 UTC); reading local parts alone does the same
+ * west of UTC for UTC-midnight dates. A value at midnight on either clock is a
+ * date-only cell, and that clock's parts give the day the file shows.
+ */
+export function calendarDateOf(value: Date): string | null {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  if (
+    value.getUTCHours() === 0 && value.getUTCMinutes() === 0 &&
+    value.getUTCSeconds() === 0 && value.getUTCMilliseconds() === 0
+  ) {
+    return `${value.getUTCFullYear()}-${pad(value.getUTCMonth() + 1)}-${pad(value.getUTCDate())}`;
+  }
+  if (
+    value.getHours() === 0 && value.getMinutes() === 0 &&
+    value.getSeconds() === 0 && value.getMilliseconds() === 0
+  ) {
+    return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+  }
+  return null;
+}
+
 function normalizeDate(value: unknown): string {
   if (value == null || value === "") return "";
 
@@ -91,9 +118,12 @@ function normalizeDate(value: unknown): string {
   }
 
   // Handle Date objects (from SheetJS cellDates or user-provided data).
-  // Use UTC to avoid timezone shifts from SheetJS inconsistent parsing.
+  // A date-only value gives its calendar day whichever clock SheetJS anchored
+  // it to; a value with a time keeps the UTC day, as before.
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return "";
+    const dateOnly = calendarDateOf(value);
+    if (dateOnly) return dateOnly;
     const year = value.getUTCFullYear();
     const month = String(value.getUTCMonth() + 1).padStart(2, "0");
     const day = String(value.getUTCDate()).padStart(2, "0");

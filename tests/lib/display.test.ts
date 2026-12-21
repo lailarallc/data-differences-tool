@@ -56,3 +56,15 @@ describe("formatCellValue", () => {
     expect(formatCellValue(45332)).toBe("45332");
   });
 });
+
+describe("formatCellValue on a local-midnight Date east of UTC (PLAN task 9)", () => {
+  it("shows the calendar day, not the previous UTC day with a time", () => {
+    const saved = process.env.TZ;
+    process.env.TZ = "Asia/Tokyo";
+    try {
+      expect(formatCellValue(new Date(2024, 1, 10))).toBe("2024-02-10");
+    } finally {
+      process.env.TZ = saved;
+    }
+  });
+});
