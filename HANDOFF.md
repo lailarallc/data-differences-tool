@@ -401,3 +401,15 @@ FAILURES.md. Running /clarify to scope the web app.
 **Next:** None for this item.
 
 ---
+
+## 2026-12-21 13:00
+
+**What changed:** SheetJS 0.18.5 to 0.20.3 from the maker's own site; vite 6.4.6, vitest 4.1 and ExcelJS's helpers updated; read-only workflow tokens.
+
+**Why:** OPEN-ITEMS #75: Dependabot and code-scan alerts.
+
+**State:** npm audit finds 0 (was 38 Dependabot alerts). 139 tests pass. Old and new builds give the same page text, downloads and error messages for real, empty and corrupt files in two time zones.
+
+**Next:** Nothing open from this change.
+
+---

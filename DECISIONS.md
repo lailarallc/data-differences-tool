@@ -62,7 +62,7 @@ Each entry:
 - **Scope:** `src/lib/parser.ts`, `src/lib/export.ts`
 - **Do not:** Move these back to static imports without a compelling reason (e.g., if bundle analysis shows the lazy loading adds meaningful latency to the first file upload).
 
-### 2026-05-22 — Accept SheetJS (xlsx) npm vulnerabilities for v1
+### ~~2026-05-22 — Accept SheetJS (xlsx) npm vulnerabilities for v1~~ (superseded 2026-12-21)
 - **Why:** The community edition on npm is abandoned with no fix. Replacing it requires a significant refactor (it handles CSV parsing, XLSX parsing, column type detection, date conversion). The vulnerabilities (prototype pollution, ReDoS) are client-side only — blast radius is the uploading user's own browser tab. Users upload their own files, so the attack vector requires self-exploitation or social engineering.
 - **Scope:** `src/lib/parser.ts`, dependency `xlsx`
 - **Do not:** Dismiss this permanently. Revisit when ExcelJS adds CSV reading support or a maintained SheetJS fork emerges.
@@ -162,3 +162,9 @@ When a decision is overturned:
 3. Note the link in both directions
 
 This preserves the history of why something is the way it is.
+
+### 2026-12-21 — SheetJS comes from the maker's own site, at 0.20.3
+- **Supersedes:** 2026-05-22 "Accept SheetJS (xlsx) npm vulnerabilities for v1". A fixed version exists; it is only not on npm.
+- **Decision:** `xlsx` installs from `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`, locked by hash in `package-lock.json`. Same as item-setup-form-preflight. `overrides` moves ExcelJS's old helpers (glob, unzipper, uuid) to fixed versions; ExcelJS ships the browser one pre-built file, so visitors get the same ExcelJS as before.
+- **Checked:** Old and new builds in a real browser, two time zones: a 300-row workbook pair, a CSV pair, and empty, zero-byte, corrupt and junk files. Same page text, same downloaded Excel and CSV, same error messages.
+- **Do not:** Change `xlsx` back to a plain version number; npm would fetch 0.18.5. `npm audit` and Dependabot don't watch this source, so check cdn.sheetjs.com by hand.
