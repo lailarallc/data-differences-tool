@@ -389,3 +389,15 @@ FAILURES.md. Running /clarify to scope the web app.
 **Next:** Complete /clarify, then /ce:brainstorm to spec the tool.
 
 ---
+
+## 2026-12-20 19:26
+
+**What changed:** Date-only cells keep their day east of UTC (PR #8, 6d036d2; PLAN task 9)
+
+**Why:** OPEN-ITEMS #49: local-midnight Dates from SheetJS slash dates read as the previous UTC day in Tokyo and similar zones, in the normalizer and the display.
+
+**State:** 139 tests pass, incl. five-zone cases (old code fails the east ones). Deployed; diff.lailarallc.com serves the same bundle as the local build.
+
+**Next:** None for this item.
+
+---
