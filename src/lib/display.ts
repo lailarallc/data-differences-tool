@@ -8,6 +8,8 @@
  * reader can no longer see.
  */
 
+import { calendarDateOf } from "@/lib/normalizer";
+
 /**
  * Convert a raw cell value to display text.
  *
@@ -26,6 +28,10 @@
 export function formatCellValue(value: unknown): string {
   if (value instanceof Date) {
     if (Number.isNaN(value.getTime())) return "";
+
+    // A date-only cell, anchored at UTC or local midnight (see calendarDateOf).
+    const dateOnly = calendarDateOf(value);
+    if (dateOnly) return dateOnly;
 
     const year = value.getUTCFullYear();
     const month = String(value.getUTCMonth() + 1).padStart(2, "0");

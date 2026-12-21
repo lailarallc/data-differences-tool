@@ -292,3 +292,24 @@ describe("valuesAreEqual", () => {
     });
   });
 });
+
+// SheetJS anchors ISO dates at UTC midnight and slash dates at local midnight.
+// Run each anchoring under a zone east and west of UTC; process.env.TZ takes
+// effect at runtime in Node, so each case sets it and restores it after.
+describe("Date objects keep their calendar day in any timezone (PLAN task 9)", () => {
+  const zones = ["Asia/Tokyo", "America/New_York", "UTC", "Pacific/Kiritimati", "Pacific/Pago_Pago"];
+  for (const tz of zones) {
+    it(`local-midnight and UTC-midnight Jan 15 both give 2024-01-15 under ${tz}`, () => {
+      const saved = process.env.TZ;
+      process.env.TZ = tz;
+      try {
+        const localMidnight = new Date(2024, 0, 15);
+        const utcMidnight = new Date(Date.UTC(2024, 0, 15));
+        expect(normalizeValue(localMidnight, dateColumn, defaultConfig)).toBe("2024-01-15");
+        expect(normalizeValue(utcMidnight, dateColumn, defaultConfig)).toBe("2024-01-15");
+      } finally {
+        process.env.TZ = saved;
+      }
+    });
+  }
+});

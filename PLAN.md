@@ -28,7 +28,7 @@ report; CLAUDE.md pointed at a design-system path that does not exist.
 - [x] Record the Aug client-mode conversion, Sep og:image and Dec PRs #2 to #5 in HANDOFF.
 
 **Out of scope (deferred, with reason):**
-- PLAN task 9, east-of-UTC `Date`-object dates: needs reading raw cell text instead of SheetJS's parsed `Date`; cannot be verified in this US-Eastern session without a `TZ=Asia/Tokyo` harness. Still open.
+- ~~PLAN task 9, east-of-UTC `Date`-object dates~~ fixed 2026-12-20 without reading raw text: midnight on either clock marks a date-only cell.
 - Number-vs-date column pairs still take File A's type (review P3). Resolving them to date would read real numbers as Excel serials; needs a ruling on which is safer.
 - Text keys that differ only in leading zeros ("007" vs "7") now collapse to one key when the other file's key column is numeric, and drop into the excluded-row count (review P2, anchor 50). Accepted for now; see DECISIONS.
 - On-screen display of the comparison settings (tolerance, case). The Excel summary carries them; the screen and CSV do not. Small UI change; needs a design-system pass.
@@ -141,7 +141,7 @@ work: a documented-but-untracked defect has the same half-life as a
 prevention rule that was written and never widened — which is exactly what
 this project just spent a session learning.
 
-- [ ] `src/lib/normalizer.ts:61` — SheetJS parses slash-format dates as *local*
+- [x] (2026-12-20, `calendarDateOf`: a Date at UTC or local midnight gives that clock's calendar day; tested under five zones incl. `TZ=Asia/Tokyo`) `src/lib/normalizer.ts:61` — SheetJS parses slash-format dates as *local*
       midnight. East of UTC, local midnight is the previous UTC day (midnight
       Jan 15 in Tokyo is 15:00 Jan 14 UTC), so the `Date`-object branch's
       `getUTC*` extraction returns the wrong calendar date there. Negative
