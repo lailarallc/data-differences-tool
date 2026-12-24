@@ -9,7 +9,7 @@ export function ColumnChanges({ changes }: ColumnChangesProps) {
 
   return (
     <div className="rounded-sm border border-border bg-surface p-6">
-      <h3 className="mb-3 font-serif text-lg font-bold text-text-primary">
+      <h3 className="mb-3 font-serif text-lg font-semibold text-heading">
         Column Changes
       </h3>
       <ul className="space-y-2">
@@ -43,7 +43,7 @@ function ChangeTag({ type }: { type: ColumnChange["type"] }) {
   const styles = {
     added: "bg-green/10 text-green",
     removed: "bg-red-surface text-red",
-    renamed: "bg-amber/10 text-amber",
+    renamed: "bg-berry-tint text-berry-dark",
     reordered: "bg-steel-blue/10 text-steel-blue",
   };
 

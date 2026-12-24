@@ -413,3 +413,13 @@ FAILURES.md. Running /clarify to scope the web app.
 **Next:** Nothing open from this change.
 
 ---
+
+---
+
+## 2026-12-23: 2027 refresh (Claude chat session)
+
+**What changed:** Sample pair on arrival ranked by dollars ("One invoice in this sample moved by $11,160."), a Double-Entry Check mode with its own sample ("...disagree on 5 of 92 fields."), 2027 colors and heading font, shared tab icon, three-lane footer, Counted tag, first-person and synthetic-data sentences, "How to Check These Figures" with sample downloads, written-contact line, phone folds.
+
+**State:** 146 tests pass (7 new), `tsc -b` and `vite build` pass in a local copy that swaps SheetJS for the registry build (the SheetJS host is blocked in the chat session; CI uses the real one). No sideways scroll at 1440 or 375.
+
+**Next:** New screenshot, video and share image, redone once with the other tools. Remove the unused Playfair package at the next dependency update.

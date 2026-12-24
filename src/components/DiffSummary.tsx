@@ -15,7 +15,7 @@ export function DiffSummary({ result }: DiffSummaryProps) {
       <div className="mt-4 flex flex-wrap gap-4 text-sm">
         <Stat label="Added" value={result.summary.addedCount} color="text-green" />
         <Stat label="Removed" value={result.summary.removedCount} color="text-red" />
-        <Stat label="Modified" value={result.summary.modifiedCount} color="text-amber" />
+        <Stat label="Modified" value={result.summary.modifiedCount} color="text-berry-dark" />
         <Stat label="Unchanged" value={result.summary.unchangedCount} color="text-text-secondary" />
       </div>
       {excludedRowCount > 0 && (

@@ -24,13 +24,13 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div className="mx-auto max-w-[900px] px-6 py-12">
           <div className="rounded-sm border border-red/30 bg-red-surface p-6">
-            <h2 className="font-serif text-lg font-bold text-red">Something went wrong</h2>
+            <h2 className="font-serif text-lg font-semibold text-red">Something went wrong</h2>
             <p className="mt-2 text-sm text-text-secondary">
               An unexpected error occurred while processing your files. Try uploading again or use a different file format.
             </p>
             <button
               onClick={() => this.setState({ error: null })}
-              className="mt-4 rounded-sm bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-navy-hover"
+              className="mt-4 rounded-sm bg-green px-4 py-2 text-sm font-semibold text-white hover:bg-green-hover"
             >
               Try again
             </button>
