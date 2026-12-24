@@ -423,3 +423,15 @@ FAILURES.md. Running /clarify to scope the web app.
 **State:** 146 tests pass (7 new), `tsc -b` and `vite build` pass in a local copy that swaps SheetJS for the registry build (the SheetJS host is blocked in the chat session; CI uses the real one). No sideways scroll at 1440 or 375.
 
 **Next:** New screenshot, video and share image, redone once with the other tools. Remove the unused Playfair package at the next dependency update.
+
+## 2026-12-23 23:06
+
+**What changed:** Voice v3 replaces the Economist style bullet.
+
+**Why:** Shawn approved voice v3 on 2026-12-23; it replaces the Economist voice.
+
+**State:** `CLAUDE.md` only; no code or figure changed.
+
+**Next:** Nothing open from this change.
+
+---
