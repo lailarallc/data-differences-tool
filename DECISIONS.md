@@ -168,3 +168,10 @@ This preserves the history of why something is the way it is.
 - **Decision:** `xlsx` installs from `https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz`, locked by hash in `package-lock.json`. Same as item-setup-form-preflight. `overrides` moves ExcelJS's old helpers (glob, unzipper, uuid) to fixed versions; ExcelJS ships the browser one pre-built file, so visitors get the same ExcelJS as before.
 - **Checked:** Old and new builds in a real browser, two time zones: a 300-row workbook pair, a CSV pair, and empty, zero-byte, corrupt and junk files. Same page text, same downloaded Excel and CSV, same error messages.
 - **Do not:** Change `xlsx` back to a plain version number; npm would fetch 0.18.5. `npm audit` and Dependabot don't watch this source, so check cdn.sheetjs.com by hand.
+
+## 2026-12-23: 2027 refresh
+- The page opens on a built-in sample pair, already compared. Two modes share one comparison: Compare Two Versions (changes ranked by the size of the change in an amount column, largest first) and Double-Entry Check (one batch keyed twice; lists the records to pull and does not say which entry is right).
+- Ranking is offered only for columns both files share whose values read as plain amounts. It defaults to a column whose name says money; otherwise the reader picks. Dollar signs show on the sample only, because a visitor's column may not be dollars.
+- The samples are invented and committed as plain rows in `src/lib/sample-pairs.ts`; `tests/lib/sample-pairs.test.ts` locks every figure the page states.
+- Headings use Source Serif 4 at weight 600, self-hosted in `public/fonts` from lailara-frame 1.6.0. The `@fontsource-variable/playfair-display` package is no longer imported but is still in package.json: removing it means regenerating the lockfile, which needs the SheetJS host. Remove it at the next dependency update.
+- "Double-entry" was read as double-keying verification. The handoff names the screen and does not define it.

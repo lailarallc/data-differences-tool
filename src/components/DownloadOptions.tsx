@@ -37,14 +37,14 @@ export function DownloadOptions({ result }: DownloadOptionsProps) {
 
   return (
     <div className="rounded-sm border border-border bg-surface p-6">
-      <h3 className="mb-3 font-serif text-lg font-bold text-text-primary">
+      <h3 className="mb-3 font-serif text-lg font-semibold text-heading">
         Download Report
       </h3>
       <div className="flex gap-3">
         <button
           onClick={handleExcel}
           disabled={exporting}
-          className="rounded-sm bg-navy px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-hover disabled:opacity-60"
+          className="rounded-sm bg-green px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-hover disabled:opacity-60"
         >
           {exporting ? "Generating..." : "Download Excel"}
         </button>

@@ -8,6 +8,7 @@ type Action =
   | { type: "SET_FILE_A"; payload: ParsedFile }
   | { type: "SET_FILE_B"; payload: ParsedFile }
   | { type: "START_COMPARE"; payload: { keyColumns: string[]; caseSensitive: boolean; numericTolerance?: number } }
+  | { type: "LOAD_PAIR"; payload: { fileA: ParsedFile; fileB: ParsedFile; config: DiffConfig } }
   | { type: "DIFF_COMPLETE"; payload: DiffResult }
   | { type: "ERROR"; payload: string }
   | { type: "RESET" };
@@ -37,6 +38,10 @@ function reducer(state: WorkflowState, action: Action): WorkflowState {
         numericTolerance: action.payload.numericTolerance ?? DEFAULT_NUMERIC_TOLERANCE,
       };
       return { ...state, config, step: "computing", error: null };
+    }
+    case "LOAD_PAIR": {
+      // Both files and the settings at once (the built-in samples): straight to computing.
+      return { ...initialState, ...action.payload, step: "computing" };
     }
     case "DIFF_COMPLETE": {
       return { ...state, result: action.payload, step: "results" };
@@ -101,6 +106,10 @@ export function useDiffWorkflow() {
     }
   }, [state.step, state.fileA, state.fileB, state.config]);
 
+  const loadPair = useCallback((fileA: ParsedFile, fileB: ParsedFile, config: DiffConfig) => {
+    dispatch({ type: "LOAD_PAIR", payload: { fileA, fileB, config } });
+  }, []);
+
   const setError = useCallback((error: string) => {
     dispatch({ type: "ERROR", payload: error });
   }, []);
@@ -114,6 +123,7 @@ export function useDiffWorkflow() {
     setFileA,
     setFileB,
     startCompare,
+    loadPair,
     setError,
     reset,
   };

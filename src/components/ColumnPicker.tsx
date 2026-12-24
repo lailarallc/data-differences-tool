@@ -60,7 +60,7 @@ export function ColumnPicker({ fileA, fileB, onCompare }: ColumnPickerProps) {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="font-serif text-xl font-bold text-text-primary">
+        <h2 className="font-serif text-xl font-semibold text-heading">
           Select Key Columns
         </h2>
         <p className="mt-1 text-sm text-text-secondary">
@@ -127,7 +127,7 @@ export function ColumnPicker({ fileA, fileB, onCompare }: ColumnPickerProps) {
       <button
         onClick={handleCompare}
         disabled={selectedKeys.size === 0}
-        className="rounded-sm bg-navy px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-navy-hover disabled:cursor-not-allowed disabled:opacity-40"
+        className="rounded-sm bg-green px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-green-hover disabled:cursor-not-allowed disabled:opacity-40"
       >
         Compare Files
       </button>

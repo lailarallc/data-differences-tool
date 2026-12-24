@@ -43,6 +43,15 @@ report; CLAUDE.md pointed at a design-system path that does not exist.
 
 ---
 
+## 2027 refresh, 2026-12-23 (done)
+
+- [x] Sample pair on arrival, ranked by dollars
+- [x] Double-Entry Check mode
+- [x] 2027 colors, heading font, tab icon, footer, check section, contact line
+- [ ] New screenshot, video and share image (redone once, last, with the other tools)
+
+---
+
 ## Previous arc (v1.1 polish), open items kept below
 
 ## Goal

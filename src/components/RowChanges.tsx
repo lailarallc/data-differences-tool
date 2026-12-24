@@ -52,7 +52,7 @@ export function RowChanges({ changes, keyColumns }: RowChangesProps) {
 
       {modified.length > 0 && (
         <div className="rounded-sm border border-border bg-surface p-6">
-          <h3 className="mb-3 font-serif text-lg font-bold text-text-primary">
+          <h3 className="mb-3 font-serif text-lg font-semibold text-heading">
             Modified Rows ({modified.length})
           </h3>
           <div className="space-y-2">
@@ -64,7 +64,7 @@ export function RowChanges({ changes, keyColumns }: RowChangesProps) {
                 .join(", ");
 
               return (
-                <div key={globalIdx} className="border-l-3 border-amber pl-3">
+                <div key={globalIdx} className="border-l-3 border-berry pl-3">
                   <button
                     onClick={() => toggleRow(globalIdx)}
                     className="w-full text-left text-sm text-text-primary hover:text-navy"
@@ -182,7 +182,7 @@ function ChangeSection({
 
   return (
     <div className="rounded-sm border border-border bg-surface p-6">
-      <h3 className="mb-3 font-serif text-lg font-bold text-text-primary">{title}</h3>
+      <h3 className="mb-3 font-serif text-lg font-semibold text-heading">{title}</h3>
       <div className="space-y-1">
         {pageRows.map((row, i) => {
           const keyStr = keyColumns
