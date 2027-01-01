@@ -86,22 +86,6 @@ export default function App() {
       </div>
 
       <div className="mx-auto w-full max-w-[900px] flex-1 px-6 py-10">
-        <div role="tablist" aria-label="What to compare" className="mb-8 flex flex-wrap gap-x-6 gap-y-1 border-b border-border">
-          {MODES.map((m) => (
-            <button
-              key={m.id}
-              role="tab"
-              aria-selected={mode === m.id}
-              onClick={() => switchMode(m.id)}
-              className={`-mb-px min-h-11 border-b-2 px-0.5 text-sm ${
-                mode === m.id ? "border-green font-semibold text-heading" : "border-transparent text-text-secondary hover:text-green"
-              }`}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
-
         <header className="mb-10">
           {showingSample ? (
             <>
@@ -161,6 +145,22 @@ export default function App() {
             </>
           )}
         </header>
+
+        <div role="tablist" aria-label="What to compare" className="mb-8 flex flex-wrap gap-x-6 gap-y-1 border-b border-border">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              role="tab"
+              aria-selected={mode === m.id}
+              onClick={() => switchMode(m.id)}
+              className={`-mb-px min-h-11 border-b-2 px-0.5 text-sm ${
+                mode === m.id ? "border-green font-semibold text-heading" : "border-transparent text-text-secondary hover:text-green"
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
 
         <main className="space-y-8">
           {state.step !== "results" && state.step !== "computing" && (
